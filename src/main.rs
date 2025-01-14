@@ -1,0 +1,41 @@
+use std::{
+    borrow::Cow,
+    fs::{read_to_string, File},
+    io::{BufWriter, Write},
+    path::PathBuf,
+};
+
+use clap::Parser;
+use regex::Regex;
+
+#[derive(Parser)]
+struct Args {
+    sign_off: String,
+    filename: PathBuf,
+}
+
+fn main() {
+    let args = Args::parse();
+    let content = read_to_string(&args.filename).unwrap();
+    let mut lines = content.lines().map(Cow::Borrowed).collect::<Vec<_>>();
+    if !lines.iter().any(|line| line.starts_with("Signed-off-by:")) {
+        if let Some(line) = lines.last() {
+            // If the last line already looks like footer, don't insert a blank
+            // line.
+            let re = Regex::new(r"^[A-Z][A-Za-z-]*:").unwrap();
+            if !re.is_match(line) {
+                lines.push(Cow::Borrowed(""));
+            }
+        } else {
+            // Empty?
+            lines.push(Cow::Borrowed(""));
+        }
+        lines.push(Cow::Owned(format!("Signed-off-by: {}", args.sign_off)));
+    }
+    let output_file = File::create(&args.filename).unwrap();
+    let mut writer = BufWriter::new(output_file);
+    for line in lines {
+        writeln!(writer, "{line}").unwrap();
+    }
+    writer.flush().unwrap();
+}
