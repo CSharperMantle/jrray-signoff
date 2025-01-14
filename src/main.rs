@@ -33,6 +33,8 @@ fn main() {
             lines.push(Cow::Borrowed(""));
         }
         lines.push(Cow::Owned(format!("{SIGNED_OFF_BY} {}", args.sign_off)));
+    } else {
+        return;
     }
     let output_file = File::create(&args.filename).unwrap();
     let mut writer = BufWriter::new(output_file);
