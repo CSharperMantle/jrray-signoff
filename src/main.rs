@@ -14,11 +14,13 @@ struct Args {
     filename: PathBuf,
 }
 
+const SIGNED_OFF_BY: &str = "Signed-off-by:";
+
 fn main() {
     let args = Args::parse();
     let content = read_to_string(&args.filename).unwrap();
     let mut lines = content.lines().map(Cow::Borrowed).collect::<Vec<_>>();
-    if !lines.iter().any(|line| line.starts_with("Signed-off-by:")) {
+    if !lines.iter().any(|line| line.starts_with(SIGNED_OFF_BY)) {
         if let Some(line) = lines.last() {
             // If the last line already looks like footer, don't insert a blank
             // line.
@@ -30,7 +32,7 @@ fn main() {
             // Empty?
             lines.push(Cow::Borrowed(""));
         }
-        lines.push(Cow::Owned(format!("Signed-off-by: {}", args.sign_off)));
+        lines.push(Cow::Owned(format!("{SIGNED_OFF_BY} {}", args.sign_off)));
     }
     let output_file = File::create(&args.filename).unwrap();
     let mut writer = BufWriter::new(output_file);
