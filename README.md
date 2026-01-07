@@ -6,7 +6,7 @@ Add signoff line to jj description
 
 Install `signoff` binary into path, e.g., `cargo install --path .`.
 
-Modify `signoff.sh` to taste. It currently uses whatever name and email is
+Modify `signoff.{sh,bat}` to taste. It currently uses whatever name and email is
 configured for the jj project being used.
 
 Add a `jj signoff` alias:
@@ -15,7 +15,7 @@ Add a `jj signoff` alias:
 [aliases]
 signoff = [
   "--config",
-  "ui.editor=<path/to/signoff.sh>",
+  "ui.editor=<path/to/signoff.{sh,bat}>",
   "describe",
 ]
 ```
