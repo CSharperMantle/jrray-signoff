@@ -33,7 +33,10 @@ fn main() {
         }
     }
 
-    if !lines.iter().any(|line| line.starts_with(SIGNED_OFF_BY)) {
+    if lines.is_empty() {
+        eprintln!("Commit message is empty; skipping sign-off.");
+        return;
+    } else if !lines.iter().any(|line| line.starts_with(SIGNED_OFF_BY)) {
         if let Some(line) = lines.last() {
             // If the last line already looks like footer, don't insert a blank
             // line.
