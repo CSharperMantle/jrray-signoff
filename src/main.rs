@@ -25,13 +25,8 @@ fn main() {
         .collect::<Vec<_>>();
 
     // Strip trailing empty lines
-    while let Some(last) = lines.last() {
-        if last.is_empty() {
-            lines.pop();
-        } else {
-            break;
-        }
-    }
+    let last_line_idx = lines.iter().rposition(|line| !line.is_empty());
+    lines.truncate(last_line_idx.map_or(0, |idx| idx + 1));
 
     if !lines.iter().any(|line| line.starts_with(SIGNED_OFF_BY)) {
         if let Some(line) = lines.last() {
